@@ -1,0 +1,14 @@
+# secrets
+.env
+*.env.local
+# installed packages and builds
+node_modules/
+dist/
+# uploaded files (keep the empty folders)
+server/uploads/private/*
+server/uploads/public/*
+!server/uploads/**/.gitkeep
+# logs and system files
+*.log
+.DS_Store
+Thumbs.db

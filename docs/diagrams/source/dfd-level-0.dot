@@ -1,0 +1,8 @@
+digraph { graph [fontname="Helvetica",bgcolor="white",pad=0.4]; node [fontname="Helvetica",fontsize=13]; edge [fontname="Helvetica",fontsize=11,color="#5b5480",fontcolor="#3b3560"]; rankdir=LR; nodesep=1.1; ranksep=2.6; labelloc=t; label="LapLearn: DFD level 0 (context diagram)"; fontsize=20;
+node [shape=box,style="filled",fillcolor="#ffe3c7",color="#e0641a",penwidth=1.6]; Student; Trainer; Visitor [label="Visitor"]; Admin;
+P [shape=circle,style=filled,fillcolor="#e4dcff",color="#4f35e0",penwidth=2,label="0\nLapLearn\nsystem",width=2.1,fontsize=17];
+{rank=same; Student; Trainer} {rank=same; Admin; Visitor}
+Student -> P [label="profile, enroll request, work,\nquiz answers, messages"]; P -> Student [label="lessons, marks, live links,\ncertificates, receipts"];
+Trainer -> P [label="courses, material, sessions,\nattendance, marks, tasks"]; P -> Trainer [label="submissions, doubts,\nmessages, work logs"];
+P -> Admin [label="dashboards, requests,\nreports (CSV)"]; Admin -> P [label="approvals, trainers,\npayments, settings"];
+P -> Visitor [label="courses, internships,\ncertificate result"]; Visitor -> P [label="contact form,\ncertificate ID, registration"]; }

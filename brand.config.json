@@ -1,0 +1,18 @@
+{
+  "name": "LapLearn",
+  "tagline": "One lap closer to your career.",
+  "caption": "Learn from trainers, work on real internships and earn verified certificates, all in one place.",
+  "mascot": "Lappy",
+  "colors": { "primary": "#4f35e0", "accent": "#ff8a2a", "success": "#16a34a", "danger": "#e11d48" },
+  "logo": {
+    "viewBox": "0 0 64 64",
+    "comment": "A running track shaped like the letter L. Each path is a lane: d, color and width.",
+    "paths": [
+      { "d": "M18 13 V33 Q18 48 33 48 H51", "color": "#4f35e0", "width": 22 },
+      { "d": "M14 12 V34 Q14 52 32 52 H52", "color": "#c7bcff", "width": 1.6 },
+      { "d": "M22 12 V32 Q22 44 34 44 H52", "color": "#c7bcff", "width": 1.6 },
+      { "d": "M18 13 V33 Q18 48 33 48 H40", "color": "#ff8a2a", "width": 4.5 }
+    ],
+    "runner": { "cx": 43, "cy": 48, "r": 5, "color": "#ffffff" }
+  }
+}

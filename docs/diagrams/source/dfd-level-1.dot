@@ -1,0 +1,15 @@
+digraph { graph [fontname="Helvetica",bgcolor="white",pad=0.4]; node [fontname="Helvetica",fontsize=13]; edge [fontname="Helvetica",fontsize=11,color="#5b5480",fontcolor="#3b3560"]; rankdir=LR; nodesep=0.38; ranksep=2.1; labelloc=t; label="LapLearn: DFD level 1"; fontsize=20;
+node [shape=box,style="filled",fillcolor="#ffe3c7",color="#e0641a",penwidth=1.6]; Student; Trainer; Admin; Visitor;
+node [shape=circle,style=filled,fillcolor="#e4dcff",color="#4f35e0",fixedsize=true,width=1.45,fontsize=12];
+p1 [label="1\nLogin and\nusers"]; p2 [label="2\nCourses and\nenrollment"]; p3 [label="3\nLearning and\nmaterial"]; p4 [label="4\nLive classes,\nattendance"]; p5 [label="5\nAssignments\nand quizzes"]; p6 [label="6\nChat, doubts,\nnews"]; p7 [label="7\nInternships"]; p8 [label="8\nCertificates"]; p9 [label="9\nPayments\nand reports"];
+node [shape=box,style="filled",fillcolor="#d9f6ee",color="#0b8a4b",fixedsize=false,width=2.3,fontsize=12];
+d1 [label="D1  Users"]; d2 [label="D2  Courses, laps, batches,\nenrollments"]; d3 [label="D3  Lessons, files, progress"]; d4 [label="D4  Live sessions, attendance"]; d5 [label="D5  Assignments, submissions,\nquizzes, attempts"]; d6 [label="D6  Conversations, messages,\ndoubts, announcements"]; d7 [label="D7  Internships, applications,\ntasks, work logs"]; d8 [label="D8  Certificates"]; d9 [label="D9  Payments"];
+Visitor -> p1 [label="register"]; Student -> p1 [label="login"]; Admin -> p1 [label="create trainers"]; p1 -> d1 [dir=both];
+Trainer -> p2 [label="course, batch"]; Student -> p2 [label="enroll request"]; Admin -> p2 [label="approve"]; p2 -> d2 [dir=both];
+Trainer -> p3 [label="material"]; Student -> p3 [label="lesson done",dir=both]; p3 -> d3 [dir=both];
+Trainer -> p4 [label="session, marks"]; Student -> p4 [label="join",dir=both]; p4 -> d4 [dir=both];
+Trainer -> p5 [label="questions, marks",dir=both]; Student -> p5 [label="work, answers",dir=both]; p5 -> d5 [dir=both];
+Student -> p6 [label="message",dir=both]; Trainer -> p6 [label="reply",dir=both]; p6 -> d6 [dir=both];
+Student -> p7 [label="apply, log",dir=both]; Trainer -> p7 [label="tasks, review",dir=both]; p7 -> d7 [dir=both];
+Student -> p8 [label="claim",dir=both]; Visitor -> p8 [label="verify ID",dir=both]; p8 -> d8 [dir=both]; d3 -> p8 [style=dashed]; d4 -> p8 [style=dashed]; d5 -> p8 [style=dashed];
+Admin -> p9 [label="payment, date range",dir=both]; Student -> p9 [label="receipt",dir=back]; p9 -> d9 [dir=both]; d2 -> p9 [style=dashed]; }

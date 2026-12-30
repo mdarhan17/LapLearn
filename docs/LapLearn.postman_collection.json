@@ -1,0 +1,4075 @@
+{
+  "info": {
+    "name": "LapLearn API",
+    "description": "Run \"Log in\" first. The token is saved and used by all other requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "courseId",
+      "value": ""
+    },
+    {
+      "key": "batchId",
+      "value": ""
+    },
+    {
+      "key": "trainerId",
+      "value": ""
+    },
+    {
+      "key": "studentId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Login and profile",
+      "item": [
+        {
+          "name": "Create an account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Create an account. The first account becomes admin, all others are students. Allowed: Everyone.",
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Student\",\n  \"email\": \"new@example.com\",\n  \"password\": \"Student@123\",\n  \"college\": \"My College\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Log in and get a token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Log in and get a token. Allowed: Everyone.",
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@laplearn.demo\",\n  \"password\": \"Admin@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Saves the token for all other requests",
+                  "if (pm.response.code === 200) pm.collectionVariables.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "The logged-in user",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "The logged-in user. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Change the password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Change the password. Old tokens stop working. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/auth/password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "password"
+              ],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"\",\n  \"newPassword\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Save profile, notification choices and league setting",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Save profile, notification choices and league setting. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profile"
+              ],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+91 90000 00000\",\n  \"skills\": [\n    \"React\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Upload a profile photo",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Upload a profile photo (form field: file). Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/profile/photo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profile",
+                "photo"
+              ],
+              "variable": []
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Upload a resume",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Upload a resume (form field: file). Allowed: Student.",
+            "url": {
+              "raw": "{{baseUrl}}/profile/resume",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profile",
+                "resume"
+              ],
+              "variable": []
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Save or unsave a course",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Save or unsave a course. Allowed: Student.",
+            "url": {
+              "raw": "{{baseUrl}}/profile/saved-courses/:courseId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profile",
+                "saved-courses",
+                ":courseId"
+              ],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "XP, streak, place and badges",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "XP, streak, place and badges. Allowed: Student.",
+            "url": {
+              "raw": "{{baseUrl}}/achievements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "achievements"
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Top 20 students by XP",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Top 20 students by XP. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/leaderboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leaderboard"
+              ],
+              "variable": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public website",
+      "item": [
+        {
+          "name": "Data for the home page",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Data for the home page. Allowed: Everyone.",
+            "url": {
+              "raw": "{{baseUrl}}/public/home",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "public",
+                "home"
+              ],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Contact details and switches",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Contact details and switches. Allowed: Everyone.",
+            "url": {
+              "raw": "{{baseUrl}}/public/site",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "public",
+                "site"
+              ],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Published courses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Published courses. Query: search, category, level, price, sort, page. Allowed: Everyone.",
+            "url": {
+              "raw": "{{baseUrl}}/public/courses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "public",
+                "courses"
+              ],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "One course with laps, batches and reviews",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "One course with laps, batches and reviews. Allowed: Everyone.",
+            "url": {
+              "raw": "{{baseUrl}}/public/courses/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "public",
+                "courses",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Open internships",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Open internships. Query: search, mode, domain, payType, page. Allowed: Everyone.",
+            "url": {
+              "raw": "{{baseUrl}}/public/internships",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "public",
+                "internships"
+              ],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "One internship",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "One internship. Allowed: Everyone.",
+            "url": {
+              "raw": "{{baseUrl}}/public/internships/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "public",
+                "internships",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Trainers with courses and ratings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Trainers with courses and ratings. Allowed: Everyone.",
+            "url": {
+              "raw": "{{baseUrl}}/public/trainers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "public",
+                "trainers"
+              ],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Check a certificate",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Check a certificate. Returns name, course and date. Allowed: Everyone.",
+            "url": {
+              "raw": "{{baseUrl}}/public/verify/:code",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "public",
+                "verify",
+                ":code"
+              ],
+              "variable": [
+                {
+                  "key": "code",
+                  "value": ""
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Send a contact message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Send a contact message. Allowed: Everyone.",
+            "url": {
+              "raw": "{{baseUrl}}/public/contact",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "public",
+                "contact"
+              ],
+              "variable": []
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Visitor\",\n  \"email\": \"visitor@example.com\",\n  \"subject\": \"Question\",\n  \"message\": \"I want to know more about the courses.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Courses, batches and learning",
+      "item": [
+        {
+          "name": "My courses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "My courses. The admin sees all courses. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/courses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses"
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Create a course",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Create a course. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/courses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses"
+              ],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Git Basics\",\n  \"description\": \"Learn version control in one week.\",\n  \"category\": \"Programming\",\n  \"level\": \"Beginner\",\n  \"duration\": \"1 week\",\n  \"fee\": 0,\n  \"trainer\": \"{{trainerId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Course room with laps, lessons and progress",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Course room with laps, lessons and progress. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/courses/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Edit a course",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Edit a course. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/courses/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Git Basics\",\n  \"description\": \"Learn version control in one week.\",\n  \"category\": \"Programming\",\n  \"level\": \"Beginner\",\n  \"duration\": \"1 week\",\n  \"fee\": 0,\n  \"trainer\": \"{{trainerId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Publish, archive or move back to draft",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Publish, archive or move back to draft. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/courses/:id/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses",
+                ":id",
+                "status"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"published\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Upload a thumbnail",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Upload a thumbnail (form field: file). Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/courses/:id/thumbnail",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses",
+                ":id",
+                "thumbnail"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Students with progress and attendance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Students with progress and attendance. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/courses/:id/students",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses",
+                ":id",
+                "students"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add a lap",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Add a lap. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/courses/:id/laps",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses",
+                ":id",
+                "laps"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"First lap\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Rename a lap",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Rename a lap. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/laps/:lapId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "laps",
+                ":lapId"
+              ],
+              "variable": [
+                {
+                  "key": "lapId",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"New title\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Move a lap up or down",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Move a lap up or down. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/laps/:lapId/move",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "laps",
+                ":lapId",
+                "move"
+              ],
+              "variable": [
+                {
+                  "key": "lapId",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"direction\": \"up\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete an empty lap",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Delete an empty lap. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/laps/:lapId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "laps",
+                ":lapId"
+              ],
+              "variable": [
+                {
+                  "key": "lapId",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add a lesson",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Add a lesson. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/laps/:lapId/lessons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "laps",
+                ":lapId",
+                "lessons"
+              ],
+              "variable": [
+                {
+                  "key": "lapId",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Lesson one\",\n  \"content\": \"Lesson notes\",\n  \"minutes\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Read a lesson",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Read a lesson. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/lessons/:lessonId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lessons",
+                ":lessonId"
+              ],
+              "variable": [
+                {
+                  "key": "lessonId",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Edit a lesson or publish its summary",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Edit a lesson or publish its summary. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/lessons/:lessonId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lessons",
+                ":lessonId"
+              ],
+              "variable": [
+                {
+                  "key": "lessonId",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Lesson one\",\n  \"content\": \"New notes\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Move a lesson up or down",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Move a lesson up or down. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/lessons/:lessonId/move",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lessons",
+                ":lessonId",
+                "move"
+              ],
+              "variable": [
+                {
+                  "key": "lessonId",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"direction\": \"down\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete a lesson",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Delete a lesson. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/lessons/:lessonId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lessons",
+                ":lessonId"
+              ],
+              "variable": [
+                {
+                  "key": "lessonId",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add a file",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Add a file (form field: file) or a link (url). Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/lessons/:lessonId/materials",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lessons",
+                ":lessonId",
+                "materials"
+              ],
+              "variable": [
+                {
+                  "key": "lessonId",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "Notes",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete a material",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Delete a material. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/lessons/:lessonId/materials/:materialId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lessons",
+                ":lessonId",
+                "materials",
+                ":materialId"
+              ],
+              "variable": [
+                {
+                  "key": "lessonId",
+                  "value": ""
+                },
+                {
+                  "key": "materialId",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Batches of a course",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Batches of a course. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/courses/:id/batches",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses",
+                ":id",
+                "batches"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add a batch",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Add a batch. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/courses/:id/batches",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses",
+                ":id",
+                "batches"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Morning batch\",\n  \"startDate\": \"2027-01-10\",\n  \"endDate\": \"2027-03-10\",\n  \"timing\": \"7:30 AM\",\n  \"seatLimit\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Edit a batch",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Edit a batch. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/batches/:batchId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "batches",
+                ":batchId"
+              ],
+              "variable": [
+                {
+                  "key": "batchId",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Morning batch\",\n  \"startDate\": \"2027-01-10\",\n  \"endDate\": \"2027-03-10\",\n  \"timing\": \"7:30 AM\",\n  \"seatLimit\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete an unused batch",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Delete an unused batch. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/batches/:batchId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "batches",
+                ":batchId"
+              ],
+              "variable": [
+                {
+                  "key": "batchId",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ask to join a batch",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Ask to join a batch. Allowed: Student.",
+            "url": {
+              "raw": "{{baseUrl}}/enrollments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "enrollments"
+              ],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"batch\": \"{{batchId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cancel a waiting request",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Cancel a waiting request. Allowed: Student.",
+            "url": {
+              "raw": "{{baseUrl}}/enrollments/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "enrollments",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "All requests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "All requests. Query: status, search, course, page. Allowed: Admin.",
+            "url": {
+              "raw": "{{baseUrl}}/enrollments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "enrollments"
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Approve and take a seat",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "description": "Approve and take a seat. Allowed: Admin.",
+            "url": {
+              "raw": "{{baseUrl}}/enrollments/:id/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "enrollments",
+                ":id",
+                "approve"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reject a request or remove a student",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Reject a request or remove a student. Allowed: Admin.",
+            "url": {
+              "raw": "{{baseUrl}}/enrollments/:id/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "enrollments",
+                ":id",
+                "reject"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Batch is full\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mark a lesson as done or not done",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Mark a lesson as done or not done. Allowed: Student.",
+            "url": {
+              "raw": "{{baseUrl}}/lessons/:lessonId/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lessons",
+                ":lessonId",
+                "complete"
+              ],
+              "variable": [
+                {
+                  "key": "lessonId",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"completed\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Save a private note",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Save a private note. Allowed: Student.",
+            "url": {
+              "raw": "{{baseUrl}}/lessons/:lessonId/note",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "lessons",
+                ":lessonId",
+                "note"
+              ],
+              "variable": [
+                {
+                  "key": "lessonId",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"My note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Which certificate rules are met",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Which certificate rules are met. Allowed: Student.",
+            "url": {
+              "raw": "{{baseUrl}}/courses/:id/certificate-rules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses",
+                ":id",
+                "certificate-rules"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Rate the course and the trainer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Rate the course and the trainer. Allowed: Student.",
+            "url": {
+              "raw": "{{baseUrl}}/courses/:id/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "courses",
+                ":id",
+                "review"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"courseRating\": 5,\n  \"trainerRating\": 5,\n  \"comment\": \"Clear lessons\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Live classes, assignments, quizzes, doubts",
+      "item": [
+        {
+          "name": "Live classes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Live classes. Query: course. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions"
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Plan a live class",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Plan a live class. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions"
+              ],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"course\": \"{{courseId}}\",\n  \"batch\": \"{{batchId}}\",\n  \"title\": \"Live class\",\n  \"startAt\": \"2027-02-01T10:00:00.000Z\",\n  \"durationMin\": 60,\n  \"link\": \"https://meet.google.com/abc-defg-hij\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Edit or reschedule",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Edit or reschedule. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/sessions/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"course\": \"{{courseId}}\",\n  \"batch\": \"{{batchId}}\",\n  \"title\": \"Live class\",\n  \"startAt\": \"2027-02-01T10:00:00.000Z\",\n  \"durationMin\": 60,\n  \"link\": \"https://meet.google.com/abc-defg-hij\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cancel a class",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "description": "Cancel a class. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/sessions/:id/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                ":id",
+                "cancel"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Save a recording link",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Save a recording link. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/sessions/:id/recording",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                ":id",
+                "recording"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recordingUrl\": \"https://example.com/video\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get the meeting link",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Get the meeting link (from 10 minutes before the start). Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/sessions/:id/join",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                ":id",
+                "join"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Attendance list of a class",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Attendance list of a class. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/sessions/:id/attendance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                ":id",
+                "attendance"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Save attendance",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Save attendance. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/sessions/:id/attendance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                ":id",
+                "attendance"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"marks\": [\n    {\n      \"student\": \"{{studentId}}\",\n      \"status\": \"present\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "My attendance in each course",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "My attendance in each course. Allowed: Student.",
+            "url": {
+              "raw": "{{baseUrl}}/attendance/mine",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "mine"
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Assignments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Assignments. Query: course. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/assignments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "assignments"
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Create an assignment",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Create an assignment (optional form field: file). Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/assignments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "assignments"
+              ],
+              "variable": []
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "course",
+                  "value": "{{courseId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Task one",
+                  "type": "text"
+                },
+                {
+                  "key": "instructions",
+                  "value": "Do this work",
+                  "type": "text"
+                },
+                {
+                  "key": "dueAt",
+                  "value": "2027-02-01T10:00:00.000Z",
+                  "type": "text"
+                },
+                {
+                  "key": "maxMarks",
+                  "value": "100",
+                  "type": "text"
+                },
+                {
+                  "key": "passMarks",
+                  "value": "40",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Edit an assignment",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "description": "Edit an assignment. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/assignments/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "assignments",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "course",
+                  "value": "{{courseId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Task one",
+                  "type": "text"
+                },
+                {
+                  "key": "instructions",
+                  "value": "Do this work",
+                  "type": "text"
+                },
+                {
+                  "key": "dueAt",
+                  "value": "2027-02-01T10:00:00.000Z",
+                  "type": "text"
+                },
+                {
+                  "key": "maxMarks",
+                  "value": "100",
+                  "type": "text"
+                },
+                {
+                  "key": "passMarks",
+                  "value": "40",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete an assignment without submissions",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Delete an assignment without submissions. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/assignments/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "assignments",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Submit file, text or link",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Submit file, text or link. Allowed: Student.",
+            "url": {
+              "raw": "{{baseUrl}}/assignments/:id/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "assignments",
+                ":id",
+                "submit"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "text",
+                  "value": "My answer",
+                  "type": "text"
+                },
+                {
+                  "key": "link",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Submissions of an assignment",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Submissions of an assignment. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/assignments/:id/submissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "assignments",
+                ":id",
+                "submissions"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Give marks or return the work",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Give marks or return the work. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/submissions/:submissionId/grade",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "submissions",
+                ":submissionId",
+                "grade"
+              ],
+              "variable": [
+                {
+                  "key": "submissionId",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"grade\",\n  \"marks\": 80,\n  \"feedback\": \"Good work\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Quizzes of a course",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Quizzes of a course. Query: course. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/quizzes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "quizzes"
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "My quiz results",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "My quiz results. Allowed: Student.",
+            "url": {
+              "raw": "{{baseUrl}}/quizzes/results/mine",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "quizzes",
+                "results",
+                "mine"
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Create a draft quiz",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Create a draft quiz. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/quizzes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "quizzes"
+              ],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"course\": \"{{courseId}}\",\n  \"title\": \"Quick quiz\",\n  \"timeLimitMin\": 10,\n  \"attemptLimit\": 2,\n  \"passPercent\": 50,\n  \"questions\": [\n    {\n      \"text\": \"One plus one?\",\n      \"options\": [\n        \"1\",\n        \"2\"\n      ],\n      \"correct\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Edit a quiz",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Edit a quiz. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/quizzes/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "quizzes",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"course\": \"{{courseId}}\",\n  \"title\": \"Quick quiz\",\n  \"timeLimitMin\": 10,\n  \"attemptLimit\": 2,\n  \"passPercent\": 50,\n  \"questions\": [\n    {\n      \"text\": \"One plus one?\",\n      \"options\": [\n        \"1\",\n        \"2\"\n      ],\n      \"correct\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Publish or hide a quiz",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Publish or hide a quiz. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/quizzes/:id/publish",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "quizzes",
+                ":id",
+                "publish"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"published\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete an unused quiz",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Delete an unused quiz. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/quizzes/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "quizzes",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "All attempts of a quiz",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "All attempts of a quiz. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/quizzes/:id/attempts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "quizzes",
+                ":id",
+                "attempts"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Start or continue an attempt",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Start or continue an attempt. Correct answers are not sent. Allowed: Student.",
+            "url": {
+              "raw": "{{baseUrl}}/quizzes/:id/start",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "quizzes",
+                ":id",
+                "start"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Submit answers",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Submit answers. The server checks the time and marks them. Allowed: Student.",
+            "url": {
+              "raw": "{{baseUrl}}/attempts/:attemptId/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "attempts",
+                ":attemptId",
+                "submit"
+              ],
+              "variable": [
+                {
+                  "key": "attemptId",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"answers\": [\n    1\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Result review",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Result review. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/attempts/:attemptId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "attempts",
+                ":attemptId"
+              ],
+              "variable": [
+                {
+                  "key": "attemptId",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Doubts of a course",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Doubts of a course. Query: course, solved. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/doubts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "doubts"
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Ask a doubt",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Ask a doubt. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/doubts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "doubts"
+              ],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"course\": \"{{courseId}}\",\n  \"title\": \"What is a closure?\",\n  \"text\": \"Please explain\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Answer a doubt",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Answer a doubt. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/doubts/:id/answers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "doubts",
+                ":id",
+                "answers"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"A function that remembers values\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mark as solved or open",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Mark as solved or open. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/doubts/:id/solved",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "doubts",
+                ":id",
+                "solved"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"solved\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete a doubt",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Delete a doubt. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/doubts/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "doubts",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "My announcements",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "My announcements. Query: course. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/announcements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "announcements"
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Write to a batch, a course or everyone",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Write to a batch, a course or everyone. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/announcements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "announcements"
+              ],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scope\": \"all\",\n  \"title\": \"Holiday\",\n  \"text\": \"No classes on Friday\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete an announcement",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Delete an announcement. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/announcements/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "announcements",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Internships",
+      "item": [
+        {
+          "name": "Internships I manage",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Internships I manage. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/internships",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "internships"
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Create an internship",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Create an internship. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/internships",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "internships"
+              ],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Web Intern\",\n  \"domain\": \"Web Development\",\n  \"description\": \"Work on a real project\",\n  \"durationWeeks\": 8,\n  \"mode\": \"online\",\n  \"payType\": \"unpaid\",\n  \"seats\": 5,\n  \"lastDate\": \"2027-02-01T10:00:00.000Z\",\n  \"status\": \"open\",\n  \"mentor\": \"{{trainerId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Edit an internship",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Edit an internship. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/internships/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "internships",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Web Intern\",\n  \"domain\": \"Web Development\",\n  \"description\": \"Work on a real project\",\n  \"durationWeeks\": 8,\n  \"mode\": \"online\",\n  \"payType\": \"unpaid\",\n  \"seats\": 5,\n  \"lastDate\": \"2027-02-01T10:00:00.000Z\",\n  \"status\": \"open\",\n  \"mentor\": \"{{trainerId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Apply with a note and resume",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Apply with a note and resume (form field: file). Allowed: Student.",
+            "url": {
+              "raw": "{{baseUrl}}/internships/:id/apply",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "internships",
+                ":id",
+                "apply"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "note",
+                  "value": "I want to learn on real projects.",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Applications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Applications. Query: internship, status, search, page. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications"
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "One application with tasks and work logs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "One application with tasks and work logs. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/applications/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Move to the next status",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Move to the next status. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/applications/:id/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                ":id",
+                "status"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Shortlisted\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Offer letter PDF",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Offer letter PDF. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/applications/:id/offer-letter",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                ":id",
+                "offer-letter"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Assign a task or project",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Assign a task or project. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/applications/:id/tasks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                ":id",
+                "tasks"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"task\",\n  \"title\": \"First task\",\n  \"dueAt\": \"2027-02-01T10:00:00.000Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete an unused task",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Delete an unused task. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/tasks/:taskId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks",
+                ":taskId"
+              ],
+              "variable": [
+                {
+                  "key": "taskId",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Submit task work",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Submit task work. Allowed: Student.",
+            "url": {
+              "raw": "{{baseUrl}}/tasks/:taskId/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks",
+                ":taskId",
+                "submit"
+              ],
+              "variable": [
+                {
+                  "key": "taskId",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"workLink\": \"https://github.com/user/repo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Approve or ask for changes",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Approve or ask for changes. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/tasks/:taskId/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tasks",
+                ":taskId",
+                "review"
+              ],
+              "variable": [
+                {
+                  "key": "taskId",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\",\n  \"feedback\": \"Good\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add a work log",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Add a work log. Allowed: Student.",
+            "url": {
+              "raw": "{{baseUrl}}/applications/:id/logs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                ":id",
+                "logs"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"period\": \"daily\",\n  \"date\": \"2026-12-29\",\n  \"hours\": 4,\n  \"text\": \"Built the first page\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Comment on a work log",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Comment on a work log. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/logs/:logId/comment",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "logs",
+                ":logId",
+                "comment"
+              ],
+              "variable": [
+                {
+                  "key": "logId",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mentorComment\": \"Nice\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Submit the final report",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Submit the final report (form field: file). Allowed: Student.",
+            "url": {
+              "raw": "{{baseUrl}}/applications/:id/report",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                ":id",
+                "report"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "githubLink",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Save score and comments",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Save score and comments. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/applications/:id/evaluation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "applications",
+                ":id",
+                "evaluation"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"score\": 90,\n  \"evaluation\": \"Very good work\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard, chat, files, certificates, payments",
+      "item": [
+        {
+          "name": "Dashboard of the logged-in role",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Dashboard of the logged-in role. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard"
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Events of a month",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Events of a month. Query: from, to. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/calendar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "calendar"
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Quick search",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Quick search. Query: q. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "search"
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Download a private file after an access check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Download a private file after an access check. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/files/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "files",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "My chats and allowed contacts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "My chats and allowed contacts. Allowed: Student, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/chats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chats"
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Start a chat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Start a chat. Allowed: Student, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/chats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chats"
+              ],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user\": \"{{trainerId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Number of unread messages",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Number of unread messages. Allowed: Student, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/chats/unread",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chats",
+                "unread"
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Messages",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Messages. Query: before. Allowed: Student, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/chats/:id/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chats",
+                ":id",
+                "messages"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Send a file or text",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Send a file or text (form field: file). Allowed: Student, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/chats/:id/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chats",
+                ":id",
+                "messages"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "text",
+                  "value": "Hello",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "My notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "My notifications. Query: unread, page. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications"
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Mark all as read",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "description": "Mark all as read. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/notifications/read-all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "read-all"
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Mark one as read",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "description": "Mark one as read. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/notifications/:id/read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                ":id",
+                "read"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Certificates I may see",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Certificates I may see. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/certificates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "certificates"
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Claim my course certificate",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Claim my course certificate. Allowed: Student.",
+            "url": {
+              "raw": "{{baseUrl}}/certificates/course/:courseId/claim",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "certificates",
+                "course",
+                ":courseId",
+                "claim"
+              ],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Issue for a student who meets the rules",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Issue for a student who meets the rules. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/certificates/course/:courseId/issue",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "certificates",
+                "course",
+                ":courseId",
+                "issue"
+              ],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student\": \"{{studentId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Certificate PDF with QR code",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Certificate PDF with QR code. Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/certificates/:id/pdf",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "certificates",
+                ":id",
+                "pdf"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cancel a certificate or make it valid again",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Cancel a certificate or make it valid again. Allowed: Admin.",
+            "url": {
+              "raw": "{{baseUrl}}/certificates/:id/revoked",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "certificates",
+                ":id",
+                "revoked"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"revoked\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Payments and balance",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Payments and balance. Query: state, search, page. Allowed: Admin, student.",
+            "url": {
+              "raw": "{{baseUrl}}/payments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "payments"
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Record a payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Record a payment. Allowed: Admin.",
+            "url": {
+              "raw": "{{baseUrl}}/payments/:id/entries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "payments",
+                ":id",
+                "entries"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 1000,\n  \"method\": \"UPI\",\n  \"reference\": \"UPI123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Receipt PDF",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Receipt PDF. Allowed: Admin, student.",
+            "url": {
+              "raw": "{{baseUrl}}/payments/receipts/:receiptNo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "payments",
+                "receipts",
+                ":receiptNo"
+              ],
+              "variable": [
+                {
+                  "key": "receiptNo",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Users. Query: role, active, search, page. Allowed: Admin.",
+            "url": {
+              "raw": "{{baseUrl}}/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "One user with courses, internships and payments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "One user with courses, internships and payments. Allowed: Admin.",
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create a trainer account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Create a trainer account. Allowed: Admin.",
+            "url": {
+              "raw": "{{baseUrl}}/admin/trainers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "trainers"
+              ],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Trainer\",\n  \"email\": \"trainer@example.com\",\n  \"password\": \"Trainer@123\",\n  \"expertise\": \"Python\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Short trainer list for forms",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Short trainer list for forms. Allowed: Admin.",
+            "url": {
+              "raw": "{{baseUrl}}/admin/trainer-options",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "trainer-options"
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Activate or deactivate an account",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Activate or deactivate an account. Allowed: Admin.",
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/:id/active",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                ":id",
+                "active"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Set a new password for a user",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Set a new password for a user. Allowed: Admin.",
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/:id/password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                ":id",
+                "password"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"NewPass123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Messages of the contact form",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Messages of the contact form. Allowed: Admin.",
+            "url": {
+              "raw": "{{baseUrl}}/admin/contact-messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "contact-messages"
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Mark as read or new",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Mark as read or new. Allowed: Admin.",
+            "url": {
+              "raw": "{{baseUrl}}/admin/contact-messages/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "contact-messages",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isRead\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Site settings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Site settings. Allowed: Admin.",
+            "url": {
+              "raw": "{{baseUrl}}/admin/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "settings"
+              ],
+              "variable": []
+            }
+          }
+        },
+        {
+          "name": "Save site settings",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Save site settings. Allowed: Admin.",
+            "url": {
+              "raw": "{{baseUrl}}/admin/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "settings"
+              ],
+              "variable": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supportEmail\": \"hello@example.com\",\n  \"supportPhone\": \"\",\n  \"address\": \"Mangaluru\",\n  \"registrationOpen\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Report. Types: students, enrollments, attendance, quizzes, internships, revenue. Query: from, to, format=csv. Allowed: Admin.",
+            "url": {
+              "raw": "{{baseUrl}}/admin/reports/:type",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "reports",
+                ":type"
+              ],
+              "variable": [
+                {
+                  "key": "type",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI helper (optional)",
+      "item": [
+        {
+          "name": "Ask the AI helper",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Ask the AI helper (optional feature). Allowed: Logged in.",
+            "url": {
+              "raw": "{{baseUrl}}/ai/courses/:courseId/ask",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "courses",
+                ":courseId",
+                "ask"
+              ],
+              "variable": [
+                {
+                  "key": "courseId",
+                  "value": ""
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"What does useState return?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Draft a lesson summary with AI",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Draft a lesson summary with AI. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/ai/lessons/:lessonId/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "lessons",
+                ":lessonId",
+                "summary"
+              ],
+              "variable": [
+                {
+                  "key": "lessonId",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Draft a quiz with AI",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Draft a quiz with AI. Allowed: Admin, trainer.",
+            "url": {
+              "raw": "{{baseUrl}}/ai/lessons/:lessonId/quiz",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ai",
+                "lessons",
+                ":lessonId",
+                "quiz"
+              ],
+              "variable": [
+                {
+                  "key": "lessonId",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
